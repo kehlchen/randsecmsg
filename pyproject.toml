@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "randsecmsg"
+version = "1.0.0"
+description = "Cross-platform encrypted messages using PBKDF2-HMAC-SHA256 and AES-256-GCM."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = ["cryptography>=42.0.0"]
+
+[project.scripts]
+randsecmsg = "randsecmsg.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
