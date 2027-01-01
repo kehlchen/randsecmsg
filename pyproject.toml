@@ -12,7 +12,8 @@ license = { file = "LICENSE" }
 dependencies = ["cryptography>=42.0.0"]
 
 [project.scripts]
-randsecmsg = "randsecmsg.cli:main"\nrandsecmsg-gui = "randsecmsg.gui:main"
+randsecmsg = "randsecmsg.cli:main"
+randsecmsg-gui = "randsecmsg.gui:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0.0"]
