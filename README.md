@@ -48,7 +48,7 @@ Tkinter is included with many Python distributions. On some Linux distributions 
 
 ## Browser app
 
-Open `website/index.html` through a local web server or host the `website/` directory on a static HTTPS host. Web Crypto requires a secure context (HTTPS or localhost). No backend is required; encryption and decryption happen in the browser.
+After the changes are merged into `main`, GitHub Actions automatically deploys the `website/` directory to GitHub Pages at **https://kehlchen.github.io/randsecmsg/**. The deployment workflow can also be started manually from the Actions tab. In the repository settings, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. Web Crypto requires a secure context (HTTPS or localhost). No backend is required; encryption and decryption happen in the browser.
 
 For example:
 
