@@ -22,7 +22,7 @@ Requires Python 3.10+.
 
 ```bash
 python -m pip install .
-randsecmsg encrypt "Meet me at 8" 
+randsecmsg encrypt "Meet me at 8"
 randsecmsg decrypt "BASE64_TOKEN"
 ```
 
@@ -48,9 +48,13 @@ Tkinter is included with many Python distributions. On some Linux distributions 
 
 ## Browser app
 
-Open `website/index.html` through a local web server or host the `website/` directory on a static HTTPS host. Web Crypto requires a secure context (HTTPS or localhost). No backend is required; encryption and decryption happen in the browser.
+The website is deployed automatically to GitHub Pages whenever changes to `website/` are pushed to `main`:
 
-For example:
+**https://kehlchen.github.io/randsecmsg/**
+
+The deployment workflow can also be started manually from the Actions tab. In the repository settings, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. Web Crypto requires a secure context (HTTPS or localhost). No backend is required; encryption and decryption happen in the browser.
+
+To run it locally:
 
 ```bash
 cd website
