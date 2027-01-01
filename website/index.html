@@ -1,43 +1,7 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Encrypt and decrypt private messages locally with AES-256-GCM.">
-  <meta name="theme-color" content="#10131b">
-  <title>randsecmsg — private messages</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
-</head>
-<body>
-  <main class="shell">
-    <header>
-      <a class="brand" href="./">rand<span>sec</span>msg</a>
-      <span class="local"><i></i> Local encryption</span>
-    </header>
-    <section class="intro">
-      <p class="eyebrow">PRIVATE BY DESIGN</p>
-      <h1>Messages that<br><span>look like nonsense.</span></h1>
-      <p class="lead">Encrypt text with AES-256-GCM. Your message and password stay in this browser.</p>
-    </section>
-    <section class="panel" aria-label="Message encryption tool">
-      <label for="message">Message or encrypted token</label>
-      <textarea id="message" rows="8" placeholder="Write a message or paste an encrypted token…"></textarea>
-      <div class="meta"><span id="char-count">0 characters</span><button id="clear" class="link" type="button">Clear</button></div>
-      <label for="password">Password</label>
-      <div class="password-wrap">
-        <input id="password" type="password" autocomplete="new-password" placeholder="Enter a strong password">
-        <button id="toggle-password" class="link" type="button">Show</button>
-      </div>
-      <div class="actions">
-        <button id="encrypt" class="primary" type="button">Encrypt message <span>↗</span></button>
-        <button id="decrypt" class="secondary" type="button">Decrypt token</button>
-      </div>
-      <div class="result-head"><span>OUTPUT</span><button id="copy" class="link" type="button">Copy output</button></div>
-      <pre id="output" aria-live="polite">Your result will appear here.</pre>
-      <p id="status" class="status" role="status">Ready. Nothing is sent to a server.</p>
-    </section>
-    <footer><span>PBKDF2 · SHA-256 · 390,000 iterations · AES-256-GCM</span><span>Open source · Runs in your browser</span></footer>
-  </main>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="randsecmsg private message encryption and username profiles."><meta name="theme-color" content="#10131b"><title>randsecmsg — private messages</title><link rel="stylesheet" href="style.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script><script src="app.js" defer></script></head>
+<body><main class="shell"><header><a class="brand" href="./">rand<span>sec</span>msg</a><span class="local"><i></i> Local tools</span></header>
+<section class="intro"><p class="eyebrow">PRIVATE BY DESIGN</p><h1>Messages that<br><span>look like nonsense.</span></h1><p class="lead">A foundation for private, end-to-end encrypted messaging. Create a profile link that others can scan to find your username.</p></section>
+<section class="panel profile-panel" aria-label="Username profile QR code"><p class="eyebrow">YOUR MESSENGER ID</p><h2>Share your @username</h2><p class="hint">Your QR code opens randsecmsg with your username selected. It does not contain your public key.</p><label for="username">Username</label><div class="profile-input"><span>@</span><input id="username" type="text" maxlength="24" autocomplete="username" placeholder="yourname"></div><div class="qr-layout"><div id="qrcode" aria-label="QR code for your username profile"></div><div class="qr-copy"><span class="result-head">PROFILE LINK</span><a id="profile-link" href="#">Enter a username to create your link.</a><button id="copy-profile" class="secondary" type="button" disabled>Copy profile link</button></div></div><p id="profile-status" class="status" role="status">Use 3–24 letters, numbers, or underscores.</p></section>
+<section class="panel" aria-label="Password encryption utility"><p class="eyebrow">LEGACY PASSWORD TOOL</p><h2>Encrypt or decrypt a message</h2><label for="message">Message or encrypted token</label><textarea id="message" rows="8" placeholder="Write a message or paste an encrypted token…"></textarea><div class="meta"><span id="char-count">0 characters</span><button id="clear" class="link" type="button">Clear</button></div><label for="password">Password</label><div class="password-wrap"><input id="password" type="password" autocomplete="new-password" placeholder="Enter a strong password"><button id="toggle-password" class="link" type="button">Show</button></div><div class="actions"><button id="encrypt" class="primary" type="button">Encrypt message <span>↗</span></button><button id="decrypt" class="secondary" type="button">Decrypt token</button></div><div class="result-head"><span>OUTPUT</span><button id="copy" class="link" type="button">Copy output</button></div><pre id="output" aria-live="polite">Your result will appear here.</pre><p id="status" class="status" role="status">Ready. Nothing is sent to a server.</p></section>
+<footer><span>RSA-OAEP · AES-256-GCM · Unicode transport (Python core)</span><span>Open source · GitHub Pages</span></footer></main></body></html>
