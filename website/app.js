@@ -1,87 +1,17 @@
-const ITERATIONS = 390000;
-const encoder = new TextEncoder();
-const decoder = new TextDecoder("utf-8", { fatal: true });
-const $ = (id) => document.getElementById(id);
-const message = $("message");
-const password = $("password");
-const output = $("output");
-const status = $("status");
-
-function setStatus(text, error = false) {
-  status.textContent = text;
-  status.classList.toggle("error", error);
-}
-function toBase64(bytes) {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary);
-}
-function fromBase64(value) {
-  let binary;
-  try { binary = atob(value.trim()); } catch { throw new Error("Message is not valid Base64."); }
-  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
-}
-async function deriveKey(secret, salt) {
-  if (!secret) throw new Error("Enter a password first.");
-  const material = await crypto.subtle.importKey("raw", encoder.encode(secret), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt, iterations: ITERATIONS, hash: "SHA-256" },
-    material, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
-  );
-}
-async function encrypt(plain, secret) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const nonce = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveKey(secret, salt);
-  const encrypted = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce, tagLength: 128 }, key, encoder.encode(plain)));
-  const packed = new Uint8Array(salt.length + nonce.length + encrypted.length);
-  packed.set(salt, 0); packed.set(nonce, 16); packed.set(encrypted, 28);
-  return toBase64(packed);
-}
-async function decrypt(token, secret) {
-  const packed = fromBase64(token);
-  if (packed.length < 44) throw new Error("Message is too short or truncated.");
-  const salt = packed.slice(0, 16), nonce = packed.slice(16, 28), ciphertext = packed.slice(28);
-  const key = await deriveKey(secret, salt);
-  try {
-    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce, tagLength: 128 }, key, ciphertext);
-    return decoder.decode(plain);
-  } catch {
-    throw new Error("Decryption failed: wrong password or modified message.");
-  }
-}
-async function run(operation) {
-  const buttons = [$("encrypt"), $("decrypt")];
-  buttons.forEach((button) => button.disabled = true);
-  setStatus("Deriving key and processing locally…");
-  try {
-    const result = operation === "encrypt"
-      ? await encrypt(message.value, password.value)
-      : await decrypt(message.value, password.value);
-    output.textContent = result;
-    setStatus(operation === "encrypt" ? "Encrypted successfully." : "Decrypted successfully.");
-  } catch (error) {
-    setStatus(error.message || "Operation failed.", true);
-  } finally {
-    buttons.forEach((button) => button.disabled = false);
-  }
-}
-$("encrypt").addEventListener("click", () => run("encrypt"));
-$("decrypt").addEventListener("click", () => run("decrypt"));
-$("clear").addEventListener("click", () => { message.value = ""; output.textContent = "Your result will appear here."; $("char-count").textContent = "0 characters"; setStatus("Cleared."); });
-$("copy").addEventListener("click", async () => {
-  const value = output.textContent;
-  if (!value || value === "Your result will appear here.") return setStatus("There is no output to copy.", true);
-  try { await navigator.clipboard.writeText(value); setStatus("Output copied to clipboard."); }
-  catch { setStatus("Clipboard access was denied by your browser.", true); }
-});
-$("toggle-password").addEventListener("click", () => {
-  const visible = password.type === "text";
-  password.type = visible ? "password" : "text";
-  $("toggle-password").textContent = visible ? "Show" : "Hide";
-});
-message.addEventListener("input", () => $("char-count").textContent = message.value.length + " characters");
-if (!window.isSecureContext || !crypto?.subtle) {
-  setStatus("Web Crypto requires HTTPS or localhost in a supported browser.", true);
-  $("encrypt").disabled = $("decrypt").disabled = true;
-}
+const ITERATIONS=390000,encoder=new TextEncoder(),decoder=new TextDecoder("utf-8",{fatal:true}),$=id=>document.getElementById(id),message=$("message"),password=$("password"),output=$("output"),status=$("status");
+function setStatus(text,error=false){status.textContent=text;status.classList.toggle("error",error)}
+function toBase64(bytes){let binary="";for(const byte of bytes)binary+=String.fromCharCode(byte);return btoa(binary)}
+function fromBase64(value){let binary;try{binary=atob(value.trim())}catch{throw new Error("Message is not valid Base64.")}return Uint8Array.from(binary,char=>char.charCodeAt(0))}
+async function deriveKey(secret,salt){if(!secret)throw new Error("Enter a password first.");const material=await crypto.subtle.importKey("raw",encoder.encode(secret),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:ITERATIONS,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function encrypt(plain,secret){const salt=crypto.getRandomValues(new Uint8Array(16)),nonce=crypto.getRandomValues(new Uint8Array(12)),key=await deriveKey(secret,salt),encrypted=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:nonce,tagLength:128},key,encoder.encode(plain))),packed=new Uint8Array(28+encrypted.length);packed.set(salt,0);packed.set(nonce,16);packed.set(encrypted,28);return toBase64(packed)}
+async function decrypt(token,secret){const packed=fromBase64(token);if(packed.length<44)throw new Error("Message is too short or truncated.");const salt=packed.slice(0,16),nonce=packed.slice(16,28),ciphertext=packed.slice(28),key=await deriveKey(secret,salt);try{return decoder.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:nonce,tagLength:128},key,ciphertext))}catch{throw new Error("Decryption failed: wrong password or modified message.")}}
+async function run(operation){const buttons=[$("encrypt"),$("decrypt")];buttons.forEach(button=>button.disabled=true);setStatus("Deriving key and processing locally…");try{output.textContent=operation==="encrypt"?await encrypt(message.value,password.value):await decrypt(message.value,password.value);setStatus(operation==="encrypt"?"Encrypted successfully.":"Decrypted successfully.")}catch(error){setStatus(error.message||"Operation failed.",true)}finally{buttons.forEach(button=>button.disabled=false)}}
+$("encrypt").addEventListener("click",()=>run("encrypt"));$("decrypt").addEventListener("click",()=>run("decrypt"));$("clear").addEventListener("click",()=>{message.value="";output.textContent="Your result will appear here."; $("char-count").textContent="0 characters";setStatus("Cleared.")});
+$("copy").addEventListener("click",async()=>{const value=output.textContent;if(!value||value==="Your result will appear here.")return setStatus("There is no output to copy.",true);try{await navigator.clipboard.writeText(value);setStatus("Output copied to clipboard.")}catch{setStatus("Clipboard access was denied by your browser.",true)}});
+$("toggle-password").addEventListener("click",()=>{const visible=password.type==="text";password.type=visible?"password":"text";$("toggle-password").textContent=visible?"Show":"Hide"});message.addEventListener("input",()=>$("char-count").textContent=message.value.length+" characters");
+if(!window.isSecureContext||!crypto?.subtle){setStatus("Web Crypto requires HTTPS or localhost in a supported browser.",true);$("encrypt").disabled=$("decrypt").disabled=true}
+// The QR identifies a username only; it is not a public-key certificate.
+const usernameInput=$("username"),qrTarget=$("qrcode"),profileLink=$("profile-link"),copyProfile=$("copy-profile"),profileStatus=$("profile-status");let currentProfileUrl="";
+function updateProfile(){const username=usernameInput.value.trim().replace(/^@/,"").toLowerCase();qrTarget.replaceChildren();currentProfileUrl="";copyProfile.disabled=true;if(!/^[a-z0-9_]{3,24}$/.test(username)){profileLink.textContent="Enter a valid username to create your link.";profileLink.removeAttribute("href");profileStatus.textContent="Use 3–24 letters, numbers, or underscores.";return}currentProfileUrl=new URL(window.location.pathname,window.location.origin).href+"?user="+encodeURIComponent("@"+username);profileLink.textContent=currentProfileUrl;profileLink.href=currentProfileUrl;copyProfile.disabled=false;profileStatus.textContent="QR code points to @"+username+". It does not verify or include a public key.";if(window.QRCode)new QRCode(qrTarget,{text:currentProfileUrl,width:176,height:176,colorDark:"#10131b",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});else profileStatus.textContent+=" QR library could not be loaded."}
+usernameInput.addEventListener("input",updateProfile);copyProfile.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(currentProfileUrl);profileStatus.textContent="Profile link copied."}catch{profileStatus.textContent="Clipboard access was denied by your browser."}});
+const requestedUser=new URLSearchParams(window.location.search).get("user");if(requestedUser)usernameInput.value=requestedUser.replace(/^@/,"");updateProfile();
