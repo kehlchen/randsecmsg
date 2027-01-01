@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "randsecmsg"
-version = "1.0.0"
-description = "Cross-platform encrypted messages using PBKDF2-HMAC-SHA256 and AES-256-GCM."
+version = "1.1.0"
+description = "Cross-platform encrypted messages using PBKDF2-HMAC-SHA256, AES-256-GCM, and an experimental RSA hybrid messenger protocol."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
