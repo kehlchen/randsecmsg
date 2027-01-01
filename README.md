@@ -1,22 +1,40 @@
 # randsecmsg
 
-**randsecmsg** turns messages into authenticated, Base64-encoded ciphertext using PBKDF2-HMAC-SHA256 and AES-256-GCM. The project provides a browser app, a Python CLI, and a Tkinter desktop GUI.
+**randsecmsg** is an encrypted-message project with a browser utility, Python CLI, and Tkinter desktop GUI. The existing password-based format uses PBKDF2-HMAC-SHA256 and AES-256-GCM.
 
-## Security and compatibility
+## Experimental E2E messenger protocol
 
-All three tools use the same binary format:
+The experimental Python core in `randsecmsg.messenger_crypto` adds:
 
-| Offset | Length | Value |
-|---|---:|---|
-| 0 | 16 bytes | Random salt |
-| 16 | 12 bytes | Random AES-GCM nonce |
-| 28 | Remaining | Ciphertext followed by the 16-byte GCM tag |
+- RSA-3072+ identities and RSA-OAEP-SHA256 key wrapping.
+- A fresh AES-256-GCM key and nonce for every message.
+- A reversible Unicode symbol transport. The symbols are encoding, not the encryption itself.
+- Canonical username profile URLs and a browser QR-code generator.
 
-The encryption key is derived with PBKDF2-HMAC-SHA256 (390,000 iterations, 32-byte output). Each encryption uses a fresh cryptographically secure salt and nonce. The browser uses the Web Crypto API and produces the same format as Python's `AESGCM`, so tokens can be exchanged between all clients.
+Example:
 
-**Important:** A wrong password and a modified token both fail authentication. There is no password recovery. Use a long, unique password and share it through a separate trusted channel. Do not pass passwords through CLI arguments on shared systems because process listings may expose them.
+```python
+from randsecmsg.messenger_crypto import (
+    generate_key_pair,
+    encrypt_for_recipient,
+    decrypt_for_recipient,
+    username_profile_url,
+)
 
-## Python CLI
+alice_private, alice_public = generate_key_pair()
+ciphertext = encrypt_for_recipient("Hello Alice", alice_public)
+assert decrypt_for_recipient(ciphertext, alice_private) == "Hello Alice"
+print(ciphertext)
+print(username_profile_url("@alice"))
+```
+
+See [the protocol and architecture notes](docs/MESSENGER_PROTOCOL.md) for the envelope, key-handling requirements, QR identity semantics, and remaining network components.
+
+**Important:** this is not yet a complete network messenger. The QR code selects an `@username` profile; it does not resolve a public key or deliver messages. A production deployment still needs an authenticated username directory, a ciphertext-only relay, key verification, encrypted key storage/backups, and multi-device/key-rotation handling. Never treat a username QR link as proof of identity.
+
+## Existing password-based tools
+
+### Python CLI
 
 Requires Python 3.10+.
 
@@ -26,42 +44,19 @@ randsecmsg encrypt "Meet me at 8"
 randsecmsg decrypt "BASE64_TOKEN"
 ```
 
-The CLI prompts for the password without echoing it. It also supports files and standard input/output:
-
-```bash
-randsecmsg encrypt --input-file message.txt --output-file message.rsm
-randsecmsg decrypt --input-file message.rsm --output-file recovered.txt
-cat message.txt | randsecmsg encrypt
-```
-
-For automation, `--password-file` reads a password from a file. Avoid `--password` unless you understand that command-line arguments can be visible to other local users.
-
-## Desktop GUI
-
-Install the package, then run:
+### Desktop GUI
 
 ```bash
 python -m randsecmsg.gui
 ```
 
-Tkinter is included with many Python distributions. On some Linux distributions it must be installed separately (for example, the `python3-tk` package).
+### Browser app
 
-## Browser app
+The static website is deployed to GitHub Pages:
 
-The website is deployed automatically to GitHub Pages whenever changes to `website/` are pushed to `main`:
+https://kehlchen.github.io/randsecmsg/
 
-**https://kehlchen.github.io/randsecmsg/**
-
-The deployment workflow can also be started manually from the Actions tab. In the repository settings, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. Web Crypto requires a secure context (HTTPS or localhost). No backend is required; encryption and decryption happen in the browser.
-
-To run it locally:
-
-```bash
-cd website
-python -m http.server 8000
-```
-
-Then visit `http://localhost:8000`.
+It includes the username QR link generator and the existing password-based encryption utility. Web Crypto requires HTTPS or localhost.
 
 ## Development
 
@@ -70,12 +65,13 @@ python -m pip install -e ".[dev]"
 pytest
 ```
 
-## Limitations
+## Security notes
 
-- This tool encrypts text, not files or attachments.
-- Base64 is an encoding, not encryption; confidentiality comes from AES-GCM.
-- Browser security depends on serving the page from a trusted HTTPS origin. For sensitive use, inspect and host the static files yourself.
-- The GUI and CLI run locally. The web app does not send plaintext, tokens, or passwords to a server.
+- The legacy password format and experimental RSA hybrid format are separate protocols; do not mix their tokens.
+- AES-GCM authentication rejects modified messages.
+- Losing the recipient private key makes messages encrypted to that key unrecoverable.
+- Verify contact public-key fingerprints through an independent channel before trusting them.
+- Do not upload private keys or plaintext to a relay.
 
 ## License
 
